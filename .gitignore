@@ -1,0 +1,29 @@
+# ===== 密钥（绝不提交）=====
+.glm_key
+.minimax_key
+.env
+*.key
+
+# ===== Python =====
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# ===== 运行时产物 =====
+replays/
+voice/cache/
+voice/previews/
+*.log
+
+# ===== 视频制作工作目录（个人素材，不属于开源代码）=====
+video/
+
+# ===== 编辑器 / 系统 =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

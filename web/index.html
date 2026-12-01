@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>未知探险 · 对局演播台</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/three.module.js",
+        "three/addons/": "/vendor/three/"
+      }
+    }
+  </script>
+</head>
+<body class="view-god">
+  <!-- 顶部极简控制台 -->
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <h1>未知探险</h1>
+      <span class="divider"></span>
+      <span class="meta-text strong" id="metaRound">第 1 / 8 轮 · 行动前公麦</span>
+      <span class="meta-chip" id="metaDeck">牌库 28</span>
+      <span class="meta-chip" id="metaMode">离线模拟</span>
+      <span class="meta-chip hidden" id="metaTelemetry"></span>
+    </div>
+
+    <div class="controls">
+      <div class="segmented" role="group" aria-label="视角切换">
+        <button class="seg-btn active" id="btnViewGod" data-view="god">上帝视角</button>
+        <button class="seg-btn" id="btnViewExplorer" data-view="explorer">探险者视角</button>
+      </div>
+
+      <div class="segmented" role="group" aria-label="维度切换">
+        <button class="seg-btn active" id="btnMode2D" data-dim="2d">2D 牌桌</button>
+        <button class="seg-btn" id="btnMode3D" data-dim="3d">3D 演播室</button>
+      </div>
+
+      <div class="segmented" role="group" aria-label="机位切换">
+        <button class="seg-btn active" id="btnCamAuto" data-cam="auto">自动机位</button>
+        <button class="seg-btn" id="btnCamWide" data-cam="wide">全景</button>
+        <button class="seg-btn" id="btnCamClose" data-cam="closeup">特写</button>
+      </div>
+
+      <button class="btn btn-primary" id="btnStep" title="快捷键 Space">下一步</button>
+      <button class="btn" id="btnAuto" title="快捷键 P">自动播放</button>
+      <button class="btn" id="btnVoiceToggle" title="开启或关闭 MiniMax 角色语音">语音: 开</button>
+      <button class="btn" id="btnVoices" title="试听 8 个人设与主持人声线">声线试听</button>
+      <button class="btn" id="btnHumanLobby" title="创建 1~8 名真人玩家的联机或同机热座房间">真人模式</button>
+      <button class="btn" id="btnCinema" title="16:9 录屏纯净模式">16:9 录屏</button>
+      <button class="btn" id="btnConfig">设置 / 新局</button>
+      <button class="btn btn-subtle" id="btnExportMd" title="导出 Markdown 复盘战报">战报</button>
+      <button class="btn btn-subtle" id="btnExportSb" title="导出视频分镜 JSON">分镜</button>
+    </div>
+  </header>
+
+  <!-- 8 轮任务事件轨道 -->
+  <section class="event-rail" id="eventRail"></section>
+
+  <!-- 观众可见的单轮 6 阶段流程推进条 + 实时进度播报 -->
+  <section class="phase-bar" id="phaseBar">
+    <div class="phase-steps" id="phaseSteps"></div>
+    <div class="phase-live" id="phaseLive">
+      <span class="phase-live-dot" id="phaseLiveDot"></span>
+      <span id="liveStatusText">就绪 · 点击「下一步」由主持人开启第 1 轮</span>
+    </div>
+  </section>
+
+  <!-- 主工作区：左侧 16:9 浅色牌桌舞台 + 右侧分镜剧本流 -->
+  <main class="studio-layout">
+    <section class="stage-column">
+      <div class="stage-frame" id="stageFrame">
+        <!-- 舞台顶部信息条 -->
+        <div class="stage-hud-top">
+          <div class="hud-pill">
+            <span class="live-dot"></span>
+            <span id="hudRoundTag">第 1 / 8 轮 · 行动前公麦</span>
+            <span class="hud-sep">·</span>
+            <span class="hud-view-tag" id="hudViewTag">上帝视角</span>
+          </div>
+
+          <!-- 关键高光事件条（克制广播样式，居中不压牌桌） -->
+          <div class="variety-banner hidden" id="varietyBanner"></div>
+
+          <div class="hud-right">
+            <span class="hud-cam-tag" id="hudCamTag">全景</span>
+            <button class="cinema-exit-btn" id="btnExitCinema">退出录屏 (Esc)</button>
+          </div>
+        </div>
+
+        <!-- 摄像机缩放层 -->
+        <div class="camera-rig" id="cameraRig">
+          <div class="table-surface">
+            <div class="table-ring-inner"></div>
+            <!-- 牌桌中央：事件焦点卡（高亮表现当前任务事件） -->
+            <div class="table-center" id="tableCenter">
+              <div class="center-event-card" id="centerEventCard">
+                <div class="center-round-label" id="centerRoundLabel">第 1 轮任务</div>
+                <div class="center-event-title" id="centerEventTitle">任务待公布</div>
+                <div class="center-event-rule hidden" id="centerEventRule"></div>
+                <div class="center-event-sub" id="centerEventSub">剩余：安全×4 · 轻度×2 · 中度×1 · 重度×1</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SVG 矢量战术连线（仅在出牌/查验/投票关键时刻出现） -->
+          <svg class="tactical-links" id="tacticalLinks" viewBox="0 0 1000 562" preserveAspectRatio="none"></svg>
+
+          <!-- 8 名玩家环状席位 -->
+          <div class="seats-layer" id="seatsLayer"></div>
+        </div>
+
+        <!-- Three.js 3D 演播室画布容器（与 2D 牌桌无缝切换） -->
+        <div class="stage-3d hidden" id="stage3d">
+          <div class="stage-3d-hint">拖拽旋转视角 · 滚轮缩放 · 双击恢复导演运镜</div>
+        </div>
+
+        <!-- 底部高对比发言与内心博弈栏（绝对焦点区） -->
+        <div class="subtitle-dock" id="subtitleDock">
+          <div class="sub-avatar" id="subAvatar"></div>
+          <div class="sub-content">
+            <div class="sub-header">
+              <span class="sub-kind-tag" id="subKindTag">系统</span>
+              <span class="sub-speaker" id="subSpeaker">裁判播报</span>
+              <span class="sub-persona hidden" id="subPersona"></span>
+              <span class="sub-emotion hidden" id="subEmotion"></span>
+              <span class="voice-wave hidden" id="subVoiceWave" title="语音播报中"><i></i><i></i><i></i></span>
+              <button class="btn-mini hidden" id="btnPlaySubAudio" type="button">播放语音</button>
+              <span class="sub-sfx hidden" id="subSfx"></span>
+            </div>
+            <div class="sub-text" id="subText">欢迎进入《未知探险》对局演播台，点击「下一步」或「自动播放」开始。</div>
+          </div>
+          <aside class="mind-os-card hidden" id="mindOsCard">
+            <div class="mind-os-head">
+              <span>内心博弈</span>
+              <span class="mind-os-who" id="mindOsWho"></span>
+            </div>
+            <div class="mind-os-body" id="mindOsBody"></div>
+          </aside>
+        </div>
+
+        <!-- 16:9 录屏模式悬浮控制条 -->
+        <div class="cinema-controls">
+          <button class="btn btn-primary" id="btnCinemaStep">下一步 (Space)</button>
+          <button class="btn" id="btnCinemaAuto">自动 / 暂停 (P)</button>
+          <button class="btn" id="btnCinemaView">切换视角 (G)</button>
+        </div>
+      </div>
+
+      <!-- 极简行动牌速查条 -->
+      <div class="card-legend">
+        <span><b>1号暗查</b> 突发暗查1人身份</span>
+        <span><b>2号险抽</b> 安全+2牌 / 突发自-1血</span>
+        <span><b>3号邻击</b> 突发扣存活相邻1血+2牌</span>
+        <span><b>4号权票</b> 突发+1牌，1.5票不可弃</span>
+        <span><b>5号强杀</b> 突发扣任一1血(无视6号)，可额外明打</span>
+        <span><b>6号防护</b> 提前暗置，全免除5号/中度外扣血</span>
+      </div>
+    </section>
+
+    <!-- 右侧剧本与关键事件流 -->
+    <aside class="script-column" id="scriptColumn">
+      <div class="script-header">
+        <h2>对局实录</h2>
+        <div class="script-filters">
+          <button class="chip active" data-filter="all">全部</button>
+          <button class="chip" data-filter="speech">发言</button>
+          <button class="chip" data-filter="action">出牌与事件</button>
+          <button class="chip" data-filter="highlight">高光</button>
+          <button class="chip chip-live" id="btnBackToLive">回到最新</button>
+        </div>
+      </div>
+      <div class="script-feed" id="scriptFeed"></div>
+    </aside>
+  </main>
+
+  <!-- 配置与新局弹窗 -->
+  <div class="modal-backdrop hidden" id="configModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>对局设置与新建</h3>
+        <button class="modal-close" id="btnCloseModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>AI 驱动模式</label>
+          <select id="cfgMode">
+            <option value="glm">智谱 GLM 大模型（真实推理与发言）</option>
+            <option value="mock">离线高能策略模式（零消耗演示）</option>
+          </select>
+        </div>
+
+        <div id="glmFields">
+          <div class="form-row">
+            <label>GLM API 端点</label>
+            <select id="cfgEndpoint">
+              <option value="coding">GLM Coding Plan（open.bigmodel.cn/api/coding/paas/v4）</option>
+              <option value="std">智谱标准 API（open.bigmodel.cn/api/paas/v4）</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>自定义 Base URL（可选，留空走上方端点）</label>
+            <input type="text" id="cfgBaseUrl" placeholder="例如 https://api.z.ai/api/coding/paas/v4" />
+          </div>
+          <div class="form-row">
+            <label>GLM 模型名</label>
+            <input type="text" id="cfgModel" list="glmModelList" value="glm-4.7" />
+            <datalist id="glmModelList">
+              <option value="glm-4.7"></option>
+              <option value="glm-4.7-flash"></option>
+              <option value="glm-5-turbo"></option>
+              <option value="glm-5"></option>
+              <option value="glm-4.6"></option>
+              <option value="glm-4.5-air"></option>
+            </datalist>
+          </div>
+          <div class="form-row">
+            <label>GLM API Key（留空自动读取本地 .glm_key 或环境变量 GLM_API_KEY）</label>
+            <div class="key-input-row">
+              <input type="password" id="cfgApiKey" placeholder="输入 open.bigmodel.cn 控制台生成的 API Key" />
+              <button class="btn" id="btnTestGlm" type="button">测试连接</button>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="cfgSaveKeyLocal" checked />
+              <span>保存到本地 <code>.glm_key</code>（已加入 .gitignore，下次启动自动加载）</span>
+            </label>
+            <div class="test-status" id="glmTestStatus"></div>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-row">
+            <label>行动前公麦上限</label>
+            <input type="number" id="cfgPreMic" min="1" max="10" value="4" />
+          </div>
+          <div class="form-row">
+            <label>投票前公麦上限</label>
+            <input type="number" id="cfgPostMic" min="1" max="10" value="4" />
+          </div>
+          <div class="form-row">
+            <label>自动播放间隔(秒)</label>
+            <input type="number" id="cfgDelay" min="0.4" max="12" step="0.2" value="2.2" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>随机种子（留空全随机；填相同数字可复现同一局）</label>
+          <input type="text" id="cfgSeed" placeholder="例如 20261202" />
+        </div>
+
+        <hr class="modal-divider" />
+        <div class="form-grid-3">
+          <div class="form-row">
+            <label>MiniMax 语音播报</label>
+            <select id="cfgVoiceEnabled">
+              <option value="true">开启（播完再进下一位）</option>
+              <option value="false">关闭（纯文本推进）</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>语音语速</label>
+            <input type="number" id="cfgVoiceSpeed" min="0.8" max="1.4" step="0.05" value="1.1" />
+          </div>
+          <div class="form-row">
+            <label>发声范围</label>
+            <select id="cfgVoiceScope">
+              <option value="all_speech">全部发言（主持人 + 公麦 + 单麦，推荐）</option>
+              <option value="solo">仅单独发言</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btnSaveOnly">仅保存设置</button>
+        <button class="btn btn-primary" id="btnStartNewGame">应用并开始新局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 真人模式房间大厅弹窗（支持 1~8 真人 + AI 自动补位） -->
+  <div class="modal-backdrop hidden" id="lobbyModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>真人游玩房间大厅（1～8 名真人，空位 AI 补齐）</h3>
+        <button class="modal-close" id="btnCloseLobby" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="voices-meta" id="lobbyInfoBanner">
+          点击「创建真人房间」生成 6 位房间码。好友用手机或浏览器打开 <code>/play</code> 输入房间码加入，也可直接点「添加本地玩家」同机多开体验。
+        </div>
+        <div class="lobby-toolbar">
+          <select id="lobbyFillMode">
+            <option value="glm">空位补齐：GLM-4.7 大模型 AI</option>
+            <option value="mock">空位补齐：离线高能 AI</option>
+          </select>
+          <button class="btn btn-primary" id="btnCreateLobby" type="button">创建真人房间</button>
+          <button class="btn" id="btnAddLocalHuman" type="button" disabled>+ 添加本地真人玩家</button>
+          <a class="btn" id="linkOpenPlayPage" href="/play" target="_blank">打开玩家加入页 /play</a>
+        </div>
+        <div class="lobby-room-box hidden" id="lobbyRoomBox">
+          <div class="lobby-room-code">房间码：<strong id="lobbyCodeText">—</strong> · 局域网加入：<code id="lobbyJoinUrl">—</code></div>
+          <div class="lobby-players-list" id="lobbyPlayersList"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btnCloseLobbyFooter" type="button">关闭</button>
+        <button class="btn btn-primary" id="btnStartHumanMatch" type="button" disabled>随机抽号并开始真人对局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9 角色声线试听面板 -->
+  <div class="modal-backdrop hidden" id="voicesModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>9 角色声线试听（MiniMax · 1.1x 语速）</h3>
+        <button class="modal-close" id="btnCloseVoices" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="voices-meta" id="voicesMeta">正在加载声线配置...</div>
+        <div class="voices-grid" id="voicesGrid"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btnStopPreview">停止播放</button>
+        <button class="btn btn-primary" id="btnCloseVoicesFooter">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

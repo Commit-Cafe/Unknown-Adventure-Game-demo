@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run test suite (offline, no API keys required)
+        run: python -m unittest discover -s tests -v
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure no secret files are tracked
+        run: |
+          if git ls-files | grep -E '(^|/)\.(glm_key|minimax_key|env)$'; then
+            echo "ERROR: secret file is tracked by git!"; exit 1
+          fi
+
+      - name: Scan for hardcoded API keys
+        run: |
+          if grep -rnE '[0-9a-f]{32}\.[A-Za-z0-9]{16}|sk-[A-Za-z0-9]{20,}' \
+               --include='*.py' --include='*.js' --include='*.json' --include='*.md' \
+               --exclude-dir=vendor .; then
+            echo "ERROR: possible hardcoded API key found!"; exit 1
+          fi
+          echo "No hardcoded keys found."

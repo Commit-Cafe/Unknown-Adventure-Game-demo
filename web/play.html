@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>未知探险 · 真人玩家操作台</title>
+  <link rel="stylesheet" href="/play.css" />
+</head>
+<body>
+  <header class="play-header">
+    <div class="ph-left">
+      <strong>未知探险</strong>
+      <span class="ph-badge" id="phSeat">未入座</span>
+    </div>
+    <div class="ph-right">
+      <button class="btn-sm" id="btnTogglePrivacy" type="button">防偷窥：隐藏身份</button>
+      <a class="btn-sm" href="/" target="_blank">主大屏</a>
+    </div>
+  </header>
+
+  <main class="play-main">
+    <!-- 1. 未加入房间视图 -->
+    <section class="card" id="joinCard">
+      <h2>加入真人对局房间</h2>
+      <p class="muted">输入房主提供的房间码与你的昵称即可入座，开局后系统将随机分配 1～8 号秘密席位。</p>
+      <div class="field">
+        <label>房间码</label>
+        <input type="text" id="inputRoomCode" placeholder="例如 UA-1234" />
+      </div>
+      <div class="field">
+        <label>你的昵称（仅用于开局前识别，入局后统一称呼序号）</label>
+        <input type="text" id="inputNickname" placeholder="例如 小林" maxlength="16" />
+      </div>
+      <div class="err-msg" id="joinErr"></div>
+      <button class="btn-primary full" id="btnJoinRoom" type="button">加入房间</button>
+    </section>
+
+    <!-- 2. 大厅等待视图 -->
+    <section class="card hidden" id="waitCard">
+      <div class="row-between">
+        <h2>已入房 · 等待房主开局</h2>
+        <span class="pill" id="waitRoomCode">UA-0000</span>
+      </div>
+      <p class="muted" id="waitSummary">当前已加入 0 / 8 名真人，剩余空位将在开局时自动由 AI 补齐。</p>
+      <div class="player-chips" id="waitPlayers"></div>
+      <div class="row-between" style="margin-top:12px">
+        <span class="muted">保持此页面打开，开局后会自动跳入你的秘密手牌界面。</span>
+        <button class="btn-sm" id="btnLeaveRoom" type="button">退出重选</button>
+      </div>
+    </section>
+
+    <!-- 3. 对局中专属个人操作台 -->
+    <section class="hidden" id="gameWrap">
+      <!-- 个人秘密身份与血量卡 -->
+      <div class="card identity-card" id="identityCard">
+        <div class="row-between">
+          <div>
+            <div class="my-seat-title" id="mySeatTitle">你是 1号玩家</div>
+            <div class="muted" id="myPersonaLine">性格 · 体力 5/5</div>
+          </div>
+          <span class="role-badge" id="myRoleBadge">探险者</span>
+        </div>
+        <div class="hp-row" id="myHpRow"></div>
+
+        <!-- 干扰者机密：队友与完整8轮任务表 -->
+        <div class="secret-box hidden" id="saboteurIntelBox">
+          <div class="secret-title">干扰者机密情报（仅你与队友可见）</div>
+          <div id="saboteurTeammate"></div>
+          <div class="event-seq-grid" id="saboteurSeq"></div>
+        </div>
+
+        <!-- 探险者：剩余事件计数与 1 号私查笔记 -->
+        <div class="info-strip" id="remainingStrip"></div>
+        <div class="secret-box inspect-box hidden" id="myInspectionsBox">
+          <div class="secret-title">你的 1 号牌暗查记录</div>
+          <div id="myInspectionsList"></div>
+        </div>
+      </div>
+
+      <!-- 当前轮次与待办操作高亮区 -->
+      <div class="card action-card" id="actionCard">
+        <div class="row-between">
+          <strong id="stageLine">第 1 / 8 轮 · 行动前公麦</strong>
+          <span class="pill" id="waitingBadge">等待推进</span>
+        </div>
+        <p class="status-hint" id="liveHint">等待其他玩家或主持人推进...</p>
+        <div id="promptBody"></div>
+      </div>
+
+      <!-- 我的当前手牌 -->
+      <div class="card">
+        <div class="row-between">
+          <h3>我的当前手牌</h3>
+          <span class="muted" id="handCountHint">共 4 张</span>
+        </div>
+        <div class="hand-grid" id="myHandGrid"></div>
+      </div>
+
+      <!-- 全桌公开状态 -->
+      <div class="card">
+        <h3>全桌 8 人公开状态</h3>
+        <div class="table-mini-grid" id="tableMiniGrid"></div>
+      </div>
+
+      <!-- 公共对局记录（严格脱敏，无他人内心OS） -->
+      <div class="card">
+        <h3>近期公开记录</h3>
+        <div class="log-list" id="publicLogList"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/play.js"></script>
+</body>
+</html>

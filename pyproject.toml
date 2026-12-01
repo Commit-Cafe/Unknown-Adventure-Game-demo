@@ -1,0 +1,35 @@
+[project]
+name = "unknown-adventure"
+version = "1.0.0"
+description = "《未知探险》8-AI 高能博弈演播台：GLM 驱动的非对称阵营推理对局、MiniMax 角色语音、Three.js 3D 演播室与 1~8 人真人联机模式"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "tanghulu-chuan" }]
+keywords = ["ai-agents", "social-deduction", "llm", "glm", "threejs", "tts", "game-simulation"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Games/Entertainment :: Board Games",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["requests>=2.31.0"]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.4.0"]
+
+[project.scripts]
+unknown-adventure = "run:main"
+
+[tool.setuptools]
+packages = ["agents", "engine", "server", "voice"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"

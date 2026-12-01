@@ -1,0 +1,105 @@
+{
+  "default_speed": 1.1,
+  "default_model": "speech-2.8-hd",
+  "voices": {
+    "calculator": {
+      "label": "精密算师",
+      "archetype": "逻辑精算控",
+      "gender": "男",
+      "voice_id": "",
+      "system_fallback": "male-qn-jingying",
+      "pitch": 0,
+      "prompt": "26岁年轻理性男声，中低音清澈干净，咬字精准克制，语调平稳带冷静分析感，略微清冷有距离感，像高智商金融或数学推理选手，无多余情绪起伏",
+      "preview_text": "按剩余事件池算，这轮突发概率超过六成。我只看体力账和出牌期望，谁在安全轮精准用二号牌过牌，谁就先把逻辑解释清楚。",
+      "preview_file": "calculator.mp3"
+    },
+    "hunter": {
+      "label": "锋利猎手",
+      "archetype": "强势进攻型",
+      "gender": "男",
+      "voice_id": "",
+      "system_fallback": "male-qn-badao",
+      "pitch": -1,
+      "prompt": "28岁低沉有压迫感的青年男声，声线偏硬朗带轻微沙哑质感，语气干脆利落、锋芒毕露，质问和施压时极有气场与侵略性",
+      "preview_text": "别绕弯子了，你刚在安全轮空过，这轮又突然交攻击牌，逻辑完全对不上。有投票权的直接跟我走，这轮必须把嫌疑最大的投出去。",
+      "preview_file": "hunter.mp3"
+    },
+    "fox": {
+      "label": "微笑狐狸",
+      "archetype": "笑面套话型",
+      "gender": "男",
+      "voice_id": "",
+      "system_fallback": "Chinese (Mandarin)_Gentleman",
+      "pitch": 0,
+      "prompt": "27岁温润优雅的青年男声，声音柔和带一点似笑非笑的从容与狡黠，尾音微扬，说话不紧不慢、礼貌中藏着试探与算计",
+      "preview_text": "别这么紧张嘛，我只是随口问一句，你这么笃定这轮安全，是算出来的，还是提前看到什么了？慢慢说，我很有耐心听你讲。",
+      "preview_file": "fox.mp3"
+    },
+    "anchor": {
+      "label": "沉稳定海",
+      "archetype": "大局统领型",
+      "gender": "男",
+      "voice_id": "",
+      "system_fallback": "Chinese (Mandarin)_Male_Announcer",
+      "pitch": -1,
+      "prompt": "32岁成熟沉稳的磁性男中音，共鸣饱满、吐字厚实有力，说话自带组织号召力与大局观，让人下意识产生信赖感",
+      "preview_text": "大家先把情绪收一收，目前场上还剩六人，后面还有一次重度突发。我们这轮先把防线和票权稳住，不要被零碎的质疑带散了节奏。",
+      "preview_file": "anchor.mp3"
+    },
+    "intuition": {
+      "label": "敏锐直觉派",
+      "archetype": "动机测谎型",
+      "gender": "女",
+      "voice_id": "",
+      "system_fallback": "female-yujie",
+      "pitch": 0,
+      "prompt": "25岁清冷敏锐的知性女声，音色清透略带冷感，语速轻盈灵活，察觉到对方破绽时语调会突然收紧、极具穿透力",
+      "preview_text": "等等，你刚才那句话和上一轮行动前说的完全相反。上一轮你说要省盾，这轮怎么突然改口让大家一起交牌？你到底在怕什么。",
+      "preview_file": "intuition.mp3"
+    },
+    "gambler": {
+      "label": "高危赌徒",
+      "archetype": "激进心理战",
+      "gender": "男",
+      "voice_id": "",
+      "system_fallback": "male-qn-qingse",
+      "pitch": 1,
+      "prompt": "23岁自信张扬的少年感青年男声，明亮带点玩世不恭的挑衅笑意，节奏轻快有爆发力，喜欢制造高压与反差感",
+      "preview_text": "怕什么，保守打法八轮下来一样掉光血。这轮我就明着告诉你，我敢压高风险牌，你要是心里没鬼，敢不敢跟上我的节奏？",
+      "preview_file": "gambler.mp3"
+    },
+    "fortress": {
+      "label": "务实防线",
+      "archetype": "保守精算型",
+      "gender": "女",
+      "voice_id": "",
+      "system_fallback": "Chinese (Mandarin)_Mature_Woman",
+      "pitch": 0,
+      "prompt": "29岁干练沉稳的御姐女声，中音扎实利落，带着冷静审慎与天然防备感，表达务实克制，绝不轻信任何煽动",
+      "preview_text": "我不站任何人的情绪队，只看血线。你提的这个计划一旦撞上中度或重度，低血的好人立刻出局。先保命，再谈抓干扰者。",
+      "preview_file": "fortress.mp3"
+    },
+    "debater": {
+      "label": "控场辩手",
+      "archetype": "快攻拆解型",
+      "gender": "女",
+      "voice_id": "",
+      "system_fallback": "female-shaonv",
+      "pitch": 0,
+      "prompt": "24岁清脆亮堂的年轻女声，吐字干脆、节奏明快有力，逻辑拆解犀利带一点机智反问与辩论场上的控场压制感",
+      "preview_text": "先打断一下，你刚才连续抛出三个假设，但唯独回避了自己为什么在突发轮不用防护牌。把这个问题答明白了，我们再讨论别人。",
+      "preview_file": "debater.mp3"
+    },
+    "host": {
+      "label": "现场主持人",
+      "archetype": "综艺控场MC",
+      "gender": "男",
+      "voice_id": "",
+      "system_fallback": "presenter_male",
+      "pitch": 0,
+      "prompt": "30岁专业大气的推理综艺男主持人声线，普通话标准洪亮、吐字圆润清晰，节奏利落有控场魅力与悬念营造感",
+      "preview_text": "好，请全场保持安静！本轮结算已经完成，下面进入全员单独发言环节，按座次依次表态，其余玩家不得插话。",
+      "preview_file": "host.mp3"
+    }
+  }
+}
