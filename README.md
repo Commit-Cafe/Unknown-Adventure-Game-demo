@@ -4,7 +4,25 @@
 >
 > 规则依据芒果 TV《名侦探学院 · 未知探险》逐帧核准，所有边界细则已补全锁定。
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab) ![Three.js](https://img.shields.io/badge/Three.js-r16-000000) ![License](https://img.shields.io/badge/License-MIT-green) ![Tests](https://img.shields.io/badge/Tests-28%20passed-brightgreen)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab) ![Three.js](https://img.shields.io/badge/Three.js-r16-000000) ![License](https://img.shields.io/badge/License-MIT-green) ![Tests](https://img.shields.io/badge/Tests-28%20passed-brightgreen) ![Release](https://img.shields.io/badge/Release-v1.0.0-blue)
+
+---
+
+## 🎬 3 分钟看懂规则
+
+[![《未知探险》游戏规则说明视频](docs/media/rules-demo-poster.jpg)](https://github.com/Commit-Cafe/Unknown-Adventure-Game-demo/releases/download/v1.0.0/unknown-adventure-rules.mp4)
+
+<p align="center">
+  <a href="https://github.com/Commit-Cafe/Unknown-Adventure-Game-demo/releases/download/v1.0.0/unknown-adventure-rules.mp4"><b>▶ 观看视频</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Commit-Cafe/Unknown-Adventure-Game-demo/releases/tag/v1.0.0">Release 下载（含 SRT 字幕）</a>
+  &nbsp;·&nbsp;
+  <a href="docs/规则书.md">文字版规则书</a>
+</p>
+
+> 1920×1080 · 2 分 58 秒 · 中文配音 + 字幕。点击上方封面即可在线播放。
+>
+> **章节**：0:00 开场钩子 · 0:13 阵营与资源 · 0:26 核心信息差 · 0:44 一轮六步 · 0:59 八轮任务配置 · 1:20 1～3 号牌 · 1:37 4～6 号牌 · 1:56 投票与出局 · 2:12 体力账 · 2:29 胜负判定
 
 ---
 
